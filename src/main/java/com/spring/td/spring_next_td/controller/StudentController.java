@@ -16,7 +16,30 @@ public class StudentController {
         this.studentService = studentService;
     }
 
+    @GetMapping("/welcome")
+    public ResponseEntity<String> welcome(@RequestParam(name = "name", required = false) String name) {
+        if (name == null || name.isBlank()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Le paramètre 'name' est obligatoire.");
+        }
+        return ResponseEntity
+                .ok("Welcome " + name);
+    }
 
+    @PostMapping("/students")
+    public ResponseEntity<?> addStudents(@RequestBody List<Student> studentList) {
+        try {
+            studentService.addStudents(studentList);
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(studentService.getAll());
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erreur lors du traitement : " + e.getMessage());
+        }
+    }
 
 
 
