@@ -16,27 +16,40 @@ public class StudentController {
         this.studentService = studentService;
     }
 
-    @GetMapping("/welcome")
-    public String welcome(@RequestParam(name = "name") String name) {
-        return "Welcome " + name;
-    }
+
 
     @PostMapping("/students")
-    public String addStudents(@RequestBody List<Student> studentList) {
-        studentService.addStudents(studentList);
-        return studentService.getFormattedNames();
+    public ResponseEntity<?> addStudents(@RequestBody List<Student> studentList) {
+        try {
+            studentService.addStudents(studentList);
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(studentService.getAll());
+        }catch (Exception e){
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error during processing" + e.getMessage());
+        }
     }
 
     @GetMapping("/students")
-    public ResponseEntity<String> getStudentsByFormat(
+    public ResponseEntity<?> getStudents(
             @RequestHeader(name = "Accept", defaultValue = "text/plain") String acceptHeader) {
+            try {
+                if (acceptHeader == null || acceptHeader.isBlank()) {
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+                }
 
-        if ("text/plain".equals(acceptHeader)) {
-            return ResponseEntity.ok(studentService.getFormattedNames());
-        } else {
-            return ResponseEntity
-                    .status(HttpStatus.NOT_ACCEPTABLE)
-                    .body("Format not supported");
-        }
+                if (!(acceptHeader.equals("text/plain") && !acceptHeader.equals("application/json"))) {
+                    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED)
+                            .body("Format not supported");
+                }
+
+                return ResponseEntity.ok(studentService.getAll());
+            }
+            catch (Exception e){
+                return ResponseEntity
+                        .status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            }
     }
 }
