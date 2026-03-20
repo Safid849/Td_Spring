@@ -18,19 +18,7 @@ public class StudentController {
 
 
 
-    @PostMapping("/students")
-    public ResponseEntity<?> addStudents(@RequestBody List<Student> studentList) {
-        try {
-            studentService.addStudents(studentList);
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(studentService.getAll());
-        }catch (Exception e){
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error during processing" + e.getMessage());
-        }
-    }
+
 
     @GetMapping("/students")
     public ResponseEntity<?> getStudents(
